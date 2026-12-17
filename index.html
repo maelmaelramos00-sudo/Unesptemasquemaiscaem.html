@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Roteiro Unesp: temas que mais caem</title>
+<meta name="claude:search" content="Aplicativo de estudos para o vestibular da Unesp. Mostra o ranking dos temas que mais caem na 1ª fase por disciplina, com checklist para marcar o que já foi estudado, barra de progresso e roteiro em etapas para a 1ª e a 2ª fase. Parecido com um planner ou tracker de estudos.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1f2328;--mut:#6b7280;--bd:#e3e1da;--ac:#0b6e4f;--ac2:#d9efe6;--wa:#b45309;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181b;--card:#1e2327;--tx:#e8eaed;--mut:#9aa3ad;--bd:#2f363c;--ac:#4cc79b;--ac2:#1d3a31;--wa:#f0a64a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15181b;--card:#1e2327;--tx:#e8eaed;--mut:#9aa3ad;--bd:#2f363c;--ac:#4cc79b;--ac2:#1d3a31;--wa:#f0a64a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:.2rem 0}
+.sub{color:var(--mut);font-size:.9rem;margin:0 0 12px}
+.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .25s}
+.top{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.big{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;gap:8px;flex-wrap:wrap}
+.big b{font-size:1.6rem}
+.tabs{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}
+button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:7px 14px;cursor:pointer}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.card h2{font-size:1.05rem;margin:0 0 2px;display:flex;justify-content:space-between;gap:8px}
+.card small{color:var(--mut)}
+.it{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--bd);cursor:pointer}
+.it input{width:20px;height:20px;accent-color:var(--ac);flex:none}
+.it span{flex:1;font-size:.93rem}
+.it.d span{text-decoration:line-through;color:var(--mut)}
+.chip{font-size:.78rem;background:var(--ac2);color:var(--ac);border-radius:10px;padding:2px 8px;white-space:nowrap}
+.rk{width:22px;color:var(--mut);font-size:.8rem;flex:none;text-align:right}
+.note{background:var(--ac2);border-radius:10px;padding:10px 12px;font-size:.88rem;margin-bottom:12px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.stage h2{font-size:1.1rem}
+.stage .tag{color:var(--wa);font-weight:600;font-size:.82rem}
+.sbj{font-size:.75rem;color:var(--mut);display:block}
+.subs{margin:0 0 6px 30px}
+.sb{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:.85rem;cursor:pointer;color:var(--mut)}
+.sb input{width:16px;height:16px;accent-color:var(--ac);flex:none}
+.sb.d span{text-decoration:line-through}
+.hide{display:none}
+footer{color:var(--mut);font-size:.8rem;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>Roteiro Unesp: o que mais cai</h1>
+<p class="sub">Marque o que você já estudou. A barra mostra quanto da prova (pelo peso histórico dos temas) você já cobriu.</p>
+
+<div class="top">
+  <div class="big"><span>Cobertura da 1ª fase</span><b id="pAll">0%</b></div>
+  <div class="bar"><i id="bAll"></i></div>
+  <p class="sub" id="cnt" style="margin:8px 0 12px"></p>
+  <div class="big"><span>Cobertura da 2ª fase</span><b id="p2">0%</b></div>
+  <div class="bar"><i id="b2"></i></div>
+  <p class="sub" id="cn2" style="margin:8px 0 0"></p>
+</div>
+
+<div class="tabs" id="tabs">
+  <button class="on" data-t="disc">1ª fase: por disciplina</button>
+  <button data-t="rank">1ª fase: ranking geral</button>
+  <button data-t="road">1ª fase: roteiro</button>
+  <button data-t="f2">2ª fase: ranking e treino</button>
+</div>
+
+<div class="tools" id="tools">
+  <label><input type="checkbox" id="onlyPend"> Mostrar só pendentes</label>
+  <label><input type="checkbox" id="showSubs" checked> Mostrar subtópicos</label>
+  <button id="reset">Zerar progresso</button>
+  <span id="rconf" class="hide">Tem certeza? <button id="yes">Sim, zerar</button> <button id="no">Cancelar</button></span>
+</div>
+
+<div id="view"></div>
+<footer>Pesos da 1ª fase: levantamento de incidência do Aprova Total, 2016 a 2026. Pesos da 2ª fase: Anglo Analisa (provas de 2015 a 2019), divulgados pela Revista Quero. Os percentuais são a fatia de cada tema dentro da própria disciplina. Os subtópicos vêm da mesma fonte e seguem a ordem em que ela os lista; não há percentual por subtópico. Marcar todos os subtópicos conclui o tema, e marcar o tema conclui todos. O progresso fica salvo neste navegador.</footer>
+</main>
+
+<script>
+const D=[
+["Matemática",[["Matemática básica (porcentagem, razão, regra de três)",22.1],["Funções (1º e 2º grau, inequações, gráficos)",15.3],["Geometria plana",15.3],["Probabilidade",9.9],["Geometria espacial",9.9],["Trigonometria",8.4]]],
+["Física",[["Cinemática",18.2],["Eletrodinâmica",14.7],["Óptica",12.9],["Termologia",10],["Ondulatória",8.2]]],
+["Química",[["Moléculas e propriedades (ligações, NOX)",10.3],["Soluções",8.1],["Equilíbrio químico",8.1],["Estequiometria",7.4],["Termoquímica",7.4]]],
+["Biologia",[["Fisiologia humana",11.4],["Ecologia",10.8],["Botânica",10.8],["Genética",10.3],["Evolução",7.6]]],
+["História",[["Brasil Colônia",14.9],["Idade Moderna",13.2],["Idade Contemporânea",12],["Brasil Monárquico",8.3],["Século XX",7.9]]],
+["Geografia",[["Geopolítica",11.7],["Espaço urbano",9.2],["Demografia",7.7],["Volta ao mundo",7.1],["Cartografia e geoprocessamento",7.1]]],
+["Sociologia",[["Movimentos sociais",24.1],["Cultura e sociedade",18.5],["Sociologia política",14.8],["Estado e cidadania",11.1],["As ciências sociais",7.4]]],
+["Filosofia",[["Áreas da Filosofia",26.4],["Filosofia Antiga",20.8],["Filosofia Moderna",20.8],["Filosofia Política",10]]],
+["Português",[["Interpretação de texto",18.1],["Gramática e interpretação",14.1],["Figuras de linguagem",12.5],["Gêneros textuais",11.3],["Conjunções",10.9]]],
+["Literatura",[["Escolas literárias",41.7],["Introdução à literatura e gêneros",28.7],["Modernismo",23.3],["Literatura contemporânea",4.9]]],
+["Inglês",[["Leitura de textos (internet, jornal, charges, gráficos)",73.1],["Vocabulário e interpretação",12.2],["Gramática e interpretação",9.6],["Verbos",4.1]]]
+];
+const F2=[
+"Resolver as discursivas de Matemática de provas anteriores",
+"Resolver as discursivas de Natureza (Física, Química, Biologia)",
+"Resolver as discursivas de Humanas (História, Geografia, Filosofia, Sociologia)",
+"Treinar respostas curtas e objetivas, com argumento e exemplo",
+"Escrever 1 redação por semana e revisar o texto",
+"Treinar a prova de Linguagens (Português, Literatura, Inglês) com tempo",
+"Simulado completo do dia 1 (Humanas, Natureza e Matemática)",
+"Simulado completo do dia 2 (Linguagens e redação)"
+];
+const SUB={
+"0-0":["Porcentagem","Razão e proporção","Regra de três","Noções de lógica matemática"],
+"0-1":["Função do 1º grau","Função do 2º grau","Inequações","Transformação de gráficos"],
+"0-2":["Áreas","Polígonos regulares","Semelhança de polígonos"],
+"0-3":["Noções de probabilidade","Cálculo de probabilidade"],
+"0-4":["Cones","Pirâmides","Cilindros","Esferas","Prismas"],
+"0-5":["Ciclo trigonométrico","Trigonometria no triângulo retângulo"],
+"1-0":["Fundamentos de cinemática","Gráficos de movimentos","Movimento circular","Movimento uniforme"],
+"1-1":["Associação de resistores e circuitos elétricos","Potência elétrica","1ª e 2ª leis de Ohm"],
+"1-2":["Espelhos","Lentes","Refração da luz"],
+"1-3":["Calor sensível","Gases ideais"],
+"1-4":["Equação fundamental da ondulatória"],
+"2-0":["Fórmulas e elementos","Ligações químicas","NOX (número de oxidação)"],
+"2-1":["Coeficiente de solubilidade","Concentração molar comum","Curvas de solubilidade"],
+"2-2":["Deslocamento de equilíbrio","Constantes de equilíbrio","pH"],
+"2-3":["Cálculo estequiométrico","Número de mol","Rendimento da reação"],
+"2-4":["Lei de Hess","Entalpia de formação","Entalpia de combustão"],
+"3-0":["Sistema circulatório","Sistema endócrino","Sistema respiratório"],
+"3-1":["Fluxo de energia","Impactos ambientais"],
+"3-2":["Anatomia vegetal","Fisiologia vegetal","Histologia vegetal"],
+"3-3":["Herança sexual","Heredograma e probabilidades","Polialelia e grupos sanguíneos"],
+"3-4":["Evidências evolutivas","Teorias evolutivas"],
+"4-0":["Ciclo da mineração","Colonização do Brasil","Questão negra no Brasil Colonial"],
+"4-1":["Grandes navegações","Iluminismo","Reinos africanos"],
+"4-2":["Imperialismo e neocolonialismo","Independência da América espanhola","Revoluções industriais"],
+"4-3":["Segundo Reinado","Primeiro Reinado"],
+"4-4":["Nazifascismo","EUA (1945-1968)","Descolonização da África"],
+"5-0":["Globalização","Ordem política mundial","Organizações internacionais"],
+"5-1":["Problemas urbanos","Urbanização brasileira"],
+"5-2":["Análises populacionais","População"],
+"5-3":["Oriente Médio","África","Comunidade dos Estados Independentes"],
+"5-4":["Cartografia","Sistemas de informações geográficas"],
+"6-0":["Feminismo e questão de gênero","Movimento negro","Movimento operário"],
+"6-1":["Determinismo e diversidade cultural","Indústria cultural","Relativismo e estruturalismo cultural"],
+"6-2":["Democracia no Brasil e no mundo","Ética e corrupção","Ideologias políticas"],
+"6-3":["Poder e Estado","Cidadania e Estado","Cidadania brasileira"],
+"6-4":["Introdução à ciência política","Introdução à sociologia"],
+"7-0":["Filosofia e ciência","Epistemologia","Ética","Filosofia política","Lógica formal e informal"],
+"7-1":["Aristóteles","Do mito à filosofia","Introdução à filosofia"],
+"7-2":["Iluminismo e Renascimento","Immanuel Kant","René Descartes"],
+"7-3":["Rousseau","Locke","Hobbes"],
+"8-0":["Interpretação de gêneros variados","Crônicas e tirinhas"],
+"8-1":["Polissemia e ambiguidade","Relações intertextuais","Sinônimos e antônimos"],
+"8-2":["Figuras de linguagem","Semântica"],
+"8-3":["Charge e tirinha","Gêneros argumentativos","Crônica e carta"],
+"8-4":["Causais e consecutivas","Condicionais e concessivas","Finais, proporcionais e temporais"],
+"9-0":["Arcadismo","Barroco","Naturalismo","Parnasianismo","Realismo","Romantismo"],
+"9-1":["Gêneros literários","Linguagem literária"],
+"9-2":["Pré-modernismo","1ª geração modernista","2ª geração modernista","3ª geração modernista"],
+"9-3":["Crônica contemporânea","Poesia contemporânea","Romance e conto contemporâneo","Literatura africana"],
+"10-0":["Textos da internet","Textos jornalísticos","Charges e quadrinhos","Gráficos e infográficos"],
+"10-1":["Expressões idiomáticas","Vocabulário"],
+"10-2":["Conjunções","Grau dos adjetivos"],
+"10-3":["Modal verbs","Futuro","Perfect tenses"]
+};
+const items=[];D.forEach((s,i)=>s[1].forEach((t,j)=>items.push({id:i+"-"+j,s:s[0],si:i,n:t[0],p:t[1],r:j,subs:SUB[i+"-"+j]||[]})));
+const D2=[
+["História",[["História Geral",52.4,["Grécia Antiga","Idade Média (feudalismo, vida urbana, crises, expansão marítima)","1ª Guerra Mundial","2ª Guerra Mundial","Belle époque e cultura do século XX","Crise de 1929","Atualidades"]],["História do Brasil",47.6,["Período joanino e independência","2º Reinado (economia, escravismo e abolição)","Era Vargas","Primeira República","Regime Militar"]]]],
+["Geografia",[["Brasil",52.8,["Agropecuária","Política econômica","Turismo, lazer e entretenimento","Globalização","Indústria e comércio exterior","Regiões do Brasil","Hidrografia, espaço geográfico e vegetação","População e urbanização","Preservação e biodiversidade","Solos e recursos hídricos"]],["Geral",47.2,["Geopolítica mundial e da China","África, América do Norte e Central, CEI","Globalização","Indústria","Fontes de energia","Comércio exterior e blocos econômicos","Política econômica","Relevo e hidrografia","Cartografia, gráficos e tabelas","Preservação e biodiversidade","Atmosfera","População"]]]],
+["Filosofia",[["Temática",40.4,["Filosofia das ciências","Filosofia política","Metafísica","Senso comum e ideologia","Teoria do conhecimento","Ética","Estética","Filosofia da educação","Antropologia filosófica","Definições de filosofia"]],["Filosofia moderna",30.8,["Renascimento, ciência moderna e racionalismo","Iluminismo francês","Empirismo britânico","Filosofia alemã","Positivismo e Auguste Comte"]],["Filosofia antiga",19.2,["Pólis e razão","Mitologia","Platão","Aristóteles","Passagem do mito ao logos"]],["Filosofia contemporânea",9.6,["Escola de Frankfurt","Marxismo"]]]],
+["Sociologia",[["Temática",42.1,["Sociologia urbana","Sociologia da religião","Sociologia do conhecimento","Sociologia do trabalho"]],["Trabalho e produção",15.8,["Divisão social do trabalho","Capitalismo e globalização","Modelos de produção"]],["Teoria sociológica",15.8,["Positivismo e Auguste Comte","Ciência política","Antropologia"]],["Poder, Estado e política",10.5,["Democracia"]],["Diversidade cultural e estratificação social",10.5,["Mídia e indústria cultural","Classes sociais"]],["Movimentos sociais",5.3,["Movimento ambientalista"]]]],
+["Biologia",[["Ecologia",17.5,["Relações ecológicas","Preservação ambiental e poluição"]],["Fisiologia animal e humana",17.5,["Circulação, sangue e linfa","Coordenação endócrina","Locomoção e músculos","Revestimentos","Regulação térmica","Excreção","Reprodução animal"]],["Reino vegetal, fungos, protoctistas e monera",17.5,["Fungos e líquens","Briófitas","Bactérias e cianobactérias","Anatomia e histologia vegetal","Fisiologia geral"]],["Genética",17.5,["Engenharia genética","Imunologia e imunização","Genética molecular","Genética de populações","Cromossomos sexuais","Lei da segregação"]],["Reino animal e protoctistas",10,["Cordados","Protozoários","Asquelmintes"]],["Evolução biológica",7.5,["Teorias da evolução","Evidências da evolução"]],["Parasitologia",5,["Viroses","Protozooses"]],["Histologia",5,["Tecido sanguíneo e linfático","Tecido muscular"]],["Citologia",2.5,["Membrana plasmática"]]]],
+["Química",[["Físico-química",51.1,["Concentração das soluções","Curva e coeficiente de solubilidade","Termoquímica","Eletroquímica","pH e pOH","Densidade","Titulometria","Equilíbrio químico e iônico","Cinética química"]],["Orgânica",22.2,["Isomeria espacial","Propriedades físico-químicas","Funções orgânicas","Reações orgânicas"]],["Química geral",17.8,["Equacionamento e balanceamento de reações","Massa atômica, molecular e mol","Cálculo estequiométrico","Fórmulas","Separação de misturas"]],["Atomística",6.7,["Forças intermoleculares","Ligação metálica"]],["Bioquímica",2.2,["Enzimas"]]]],
+["Física",[["Mecânica",48,["Cinemática","Trabalho e energia","Dinâmica","Impulso e quantidade de movimento","Estática"]],["Eletricidade",24,["Eletrodinâmica","Eletrostática"]],["Termologia",16,["Calorimetria","Termodinâmica","Gases"]],["Óptica",4,["Lentes","Espelhos planos"]],["Ondulatória",4,["Fenômenos ondulatórios","Estudo matemático"]],["Magnetismo",4,["Força magnética","Fontes de campo magnético"]]]],
+["Matemática",[["Análise combinatória",20,["Combinação","Permutação","Princípio multiplicativo","Arranjo"]],["Geometria analítica",20,["Cônicas","Fundamentos","Reta","Circunferência"]],["Geometria plana",10,["Fundamentos","Arcos da circunferência","Quadriláteros notáveis"]],["Funções",6.7,["Função quadrática","Função exponencial"]],["Geometria espacial",6.7,["Esfera","Prisma"]],["Grandezas proporcionais",6.7,["Razões e proporções","Porcentagem"]],["Probabilidade",6.7,[]],["Noções de lógica matemática",3.3,[]],["Logaritmos",3.3,[]],["Equações",3.3,["Equações de 2º grau"]],["Progressão aritmética",3.3,[]],["Sistemas lineares",3.3,[]],["Inequações",3.3,["Inequação do 2º grau"]],["Trigonometria",3.3,["Arcos na circunferência"]]]],
+["Português: gramática",[["Classes de palavras",43.5,["Pronome","Verbo"]],["Sintaxe",26.1,["Período simples"]],["Semântica",17.4,["Denotação e conotação","Significados implícitos"]],["Norma culta",8.7,["Regência","Pontuação"]],["Variação linguística",4.3,[]]]],
+["Português: texto",[["Apreensão de sentido",40.5,["Paráfrase","Sumarização","Inferência"]],["Compreensão de sentido",21.4,[]],["Fatores de textualidade",20.6,["Coesão textual","Coerência textual"]],["Gêneros textuais",8.4,["Gêneros narrativos","Gêneros não verbais","Subversões aos gêneros","Gêneros dissertativos"]],["Figuras de linguagem",5.3,[]],["Tipos de discurso",1.5,[]],["Tipos de texto",1.5,["Descrição","Narração","Dissertação"]],["Intertextualidade e interdiscursividade",0.8,[]]]],
+["Literatura",[["Renascimento",30,[]],["Parnasianismo",20,[]],["Elementos da narrativa",10,[]],["Simbolismo",10,[]],["Teoria literária",10,[]],["Modernismo",10,[]],["Barroco",10,[]]]],
+["Inglês",[["Compreensão de texto (informativo e jornalístico)",97.4,[]],["Vocabulário",2.6,[]]]]
+];
+const items2=[];D2.forEach((s,i)=>s[1].forEach((t,j)=>items2.push({id:"b"+i+"-"+j,s:s[0],si:i,n:t[0],p:t[1],r:j,subs:t[2]||[]})));
+const ALL=items.concat(items2);
+let st={};try{st=JSON.parse(localStorage.getItem("unesp-prog")||"{}")}catch(e){}
+function save(){try{localStorage.setItem("unesp-prog",JSON.stringify(st))}catch(e){}}
+let tab="disc",pend=false,showSubs=true;
+function f2Cards(){return `<div class="note">A 2ª fase é discursiva. No 1º dia são 12 questões de Humanas e 12 de Natureza e Matemática; no 2º dia, 12 de Linguagens e a redação. Os percentuais são a fatia de cada tema dentro da própria disciplina e vêm de provas de 2015 a 2019, então são mais antigos que os da 1ª fase. Os subtópicos são assuntos já cobrados, sem percentual próprio.</div><div class="grid">`+D2.map((s,i)=>{const l=items2.filter(x=>x.si===i);const c=cov(l);return `<div class="card"><h2><span>${s[0]}</span><span>${c}%</span></h2><div class="bar"><i style="width:${c}%"></i></div><small>${l.filter(x=>st[x.id]).length}/${l.length} temas</small>`+l.filter(show).map(x=>row(x)).join("")+`</div>`}).join("")+`</div>`}
+const $=id=>document.getElementById(id);
+function prog(x){return x.subs.length?x.subs.filter((_,k)=>st[x.id+"."+k]).length/x.subs.length:(st[x.id]?1:0)}
+function cov(list){const tot=list.reduce((a,x)=>a+x.p,0);const dn=list.reduce((a,x)=>a+x.p*prog(x),0);return tot?Math.round(dn/tot*100):0}
+function subsHtml(x){if(!showSubs||!x.subs.length)return "";return '<div class="subs">'+x.subs.map((t,k)=>({t,k})).filter(o=>!(pend&&st[x.id+"."+o.k])).map(o=>`<label class="sb ${st[x.id+'.'+o.k]?'d':''}"><input type="checkbox" data-k="${x.id}.${o.k}" ${st[x.id+'.'+o.k]?'checked':''}><span>${o.t}</span></label>`).join("")+'</div>'}
+function row(x,k,showS){return `<div><label class="it ${st[x.id]?'d':''}"><input type="checkbox" data-k="${x.id}" ${st[x.id]?'checked':''}><span>${showS?`<i class="sbj">${x.s}</i>`:''}${x.n}</span><em class="chip">${x.p}%</em></label>${subsHtml(x)}</div>`}
+function rowR(x,n){return `<div><label class="it ${st[x.id]?'d':''}"><b class="rk">${n}</b><input type="checkbox" data-k="${x.id}" ${st[x.id]?'checked':''}><span><i class="sbj">${x.s}</i>${x.n}</span><em class="chip">${x.p}%</em></label>${subsHtml(x)}</div>`}
+function show(x){return !(pend&&st[x.id])}
+function render(){
+ const all=cov(items),dn=items.filter(x=>st[x.id]).length;
+ $("pAll").textContent=all+"%";$("bAll").style.width=all+"%";
+ $("cnt").textContent=dn+" de "+items.length+" temas concluídos";
+ const a2=cov(items2),d2=items2.filter(x=>st[x.id]).length;$("p2").textContent=a2+"%";$("b2").style.width=a2+"%";$("cn2").textContent=d2+" de "+items2.length+" temas concluídos";
+ document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
+ $("tools").style.display="flex";
+ let h="";
+ if(tab==="disc"){
+  const order=D.map((s,i)=>({i,c:cov(items.filter(x=>x.si===i))}));
+  h='<div class="grid">'+D.map((s,i)=>{const l=items.filter(x=>x.si===i);const c=cov(l);
+   return `<div class="card"><h2><span>${s[0]}</span><span>${c}%</span></h2><div class="bar"><i style="width:${c}%"></i></div><small>${l.filter(x=>st[x.id]).length}/${l.length} temas</small>`+l.filter(show).map(x=>row(x)).join("")+`</div>`}).join("")+'</div>';
+ }
+ if(tab==="rank"){
+  const l=[...items].sort((a,b)=>b.p-a.p);
+  h='<div class="note">Ordenado pelo percentual do tema dentro da própria disciplina. Disciplinas com poucos temas grandes, como Inglês e Literatura, aparecem no topo.</div><div class="card">'+l.filter(show).map((x,n)=>rowR(x,l.indexOf(x)+1)).join("")+'</div>';
+ }
+ if(tab==="road"){
+  const stg=[
+   ["Etapa 1: campeões de cada disciplina","Prioridade máxima","Os 2 temas mais cobrados de cada matéria.",x=>x.r<2],
+   ["Etapa 2: segunda camada","Prioridade alta","Os temas 3 e 4 de cada matéria.",x=>x.r===2||x.r===3],
+   ["Etapa 3: fechamento","Revisão final","Os temas restantes. Use também para fazer provas anteriores completas.",x=>x.r>=4]
+  ];
+  h='<div class="note">Estude na ordem das etapas e só passe para a seguinte quando a anterior estiver quase toda marcada. Entre as etapas, resolva questões de provas anteriores da Unesp sobre os temas que acabou de ver.</div><div class="grid">'+stg.map(s=>{const l=items.filter(s[3]).sort((a,b)=>b.p-a.p);const c=cov(l);
+   return `<div class="card stage"><span class="tag">${s[1]}</span><h2><span>${s[0]}</span><span>${c}%</span></h2><div class="bar"><i style="width:${c}%"></i></div><small>${s[2]}</small>`+l.filter(show).map(x=>row(x,0,true)).join("")+`</div>`}).join("")+'</div>';
+ }
+ if(tab==="f2"){
+  const dn=F2.filter((_,i)=>st["f2-"+i]).length,c=Math.round(dn/F2.length*100);
+  h=f2Cards()+`<div class="card" style="margin-top:12px"><h2><span>Treino da 2ª fase (redação e discursivas)</span><span>${c}%</span></h2><div class="bar"><i style="width:${c}%"></i></div>`+
+  F2.map((t,i)=>`<label class="it ${st['f2-'+i]?'d':''}"><input type="checkbox" data-k="f2-${i}" ${st['f2-'+i]?'checked':''}><span>${t}</span></label>`).join("")+"</div>";
+ }
+ $("view").innerHTML=h;
+}
+$("view").addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;const on=e.target.checked;const [id,sub]=k.split(".");const x=ALL.find(y=>y.id===id);
+ if(x&&x.subs.length){
+  if(sub===undefined){x.subs.forEach((_,q)=>{if(on)st[id+"."+q]=1;else delete st[id+"."+q]});if(on)st[id]=1;else delete st[id]}
+  else{if(on)st[k]=1;else delete st[k];if(x.subs.every((_,q)=>st[id+"."+q]))st[id]=1;else delete st[id]}
+ }else{if(on)st[k]=1;else delete st[k]}
+ save();render()});
+$("tabs").addEventListener("click",e=>{if(e.target.dataset.t){tab=e.target.dataset.t;render()}});
+$("onlyPend").addEventListener("change",e=>{pend=e.target.checked;render()});
+$("showSubs").addEventListener("change",e=>{showSubs=e.target.checked;render()});
+$("reset").onclick=()=>{$("rconf").classList.remove("hide");$("reset").classList.add("hide")};
+$("no").onclick=()=>{$("rconf").classList.add("hide");$("reset").classList.remove("hide")};
+$("yes").onclick=()=>{st={};save();$("no").onclick();render()};
+render();
+</script>
+</body>
+</html>
